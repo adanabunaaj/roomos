@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoomOS chirp test</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <h1>RoomOS: chirp test</h1>
+  <p>Open this page on two devices. One sends, the other listens.</p>
+
+  <h2>Send</h2>
+  <div class="row">
+    <!-- The text to send. It looks like a real chirp: room id "r1" + a 6-character code. -->
+    <input id="text" value="r1abc234" size="10" maxlength="16">
+    <select id="mode">
+      <option value="AUDIBLE_NORMAL">Audible, normal</option>
+      <option value="AUDIBLE_FAST">Audible, fast</option>
+      <option value="ULTRASOUND_NORMAL">Ultrasound, normal</option>
+      <option value="ULTRASOUND_FAST">Ultrasound, fast</option>
+    </select>
+  </div>
+  <div class="row">
+    <label>Volume <input id="volume" type="range" min="5" max="100" value="50"></label>
+    <button id="send">Send once</button>
+    <button id="repeat" class="secondary">Repeat every 5 s</button>
+  </div>
+  <p id="sent"><small>Nothing sent yet.</small></p>
+
+  <h2>Listen</h2>
+  <div class="row"><button id="listen">Start listening</button> <span id="count"></span></div>
+  <div class="meter"><div id="level"></div></div>
+  <div class="big" id="last">—</div>
+  <div class="log" id="log"></div>
+
+  <!-- Load the library first (ggwave.js), then our wrapper (audio.js), then this page -->
+  <script src="/static/ggwave.js"></script>
+  <script src="/static/audio.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    // Add a line with the time to the top of the log box.
+    const log = (line) => { $("log").textContent = new Date().toLocaleTimeString() + "  " + line + "\n" + $("log").textContent; };
+    let heard = 0, sent = 0, timer = null;
+
+    // SEND: play the text as a chirp and show how long it lasted.
+    async function send() {
+      try {
+        const seconds = await RoomAudio.play($("text").value, $("mode").value, +$("volume").value);
+        sent++;
+        $("sent").textContent = "Sent " + sent + " chirp(s). Each lasts " + seconds.toFixed(2) + " s.";
+      } catch (err) { $("sent").textContent = "Could not play: " + err.message; }
+    }
+    $("send").onclick = send;
+    // "Repeat" toggles a timer that sends one chirp every 5 seconds.
+    $("repeat").onclick = () => {
+      if (timer) { clearInterval(timer); timer = null; $("repeat").textContent = "Repeat every 5 s"; return; }
+      send(); timer = setInterval(send, 5000); $("repeat").textContent = "Stop repeating";
+    };
+
+    // LISTEN: start the mic; show every decoded chirp and the loudness bar.
+    $("listen").onclick = async () => {
+      try {
+        const mic = await RoomAudio.listen(
+          (text) => { heard++; $("last").textContent = text; $("count").textContent = heard + " heard"; log("heard: " + text); },
+          (level) => { $("level").style.width = Math.min(100, level * 300) + "%"; }
+        );
+        $("listen").disabled = true; $("listen").textContent = "Listening…";
+        log("listening at " + mic.sampleRate + " Hz");
+      } catch (err) { log("mic error: " + err.name + " " + err.message); }
+    };
+  </script>
+</body>
+</html>
