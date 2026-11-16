@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoomOS</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <h1>RoomOS</h1>
+  <div class="row">
+    <input id="name" placeholder="Your name (e.g. Adan's phone)" size="24" maxlength="40">
+    <button id="join">Join the room</button>
+  </div>
+  <!-- The device's current state -->
+  <div class="big" id="state">Not listening</div>
+  <div class="meter"><div id="level"></div></div>
+  <p id="stats"><small>Tap Join, allow the microphone, and stay in the room.</small></p>
+  <div class="log" id="log"></div>
+
+  <script src="/static/ggwave.js"></script>
+  <script src="/static/audio.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const log = (line) => { $("log").textContent = new Date().toLocaleTimeString() + "  " + line + "\n" + $("log").textContent.slice(0, 20000); };
+
+    // A random id for this browser, remembered between visits (so a reload is the same device).
+    function makeId() { return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join(""); }
+    let deviceId;
+    try { deviceId = localStorage.getItem("roomosDeviceId") || makeId(); localStorage.setItem("roomosDeviceId", deviceId); }
+    catch (e) { deviceId = makeId(); }
+    try { $("name").value = localStorage.getItem("roomosName") || ""; } catch (e) {}
+
+    // Send a request to the anchor. Every request carries our deviceId.
+    async function post(path, body) {
+      const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceId, ...body }) });
+      if (!res.ok) throw new Error(res.status + " " + (await res.text()));
+      return res.json();
+    }
+
+    // Turn the anchor's state name into friendly text and a colour.
+    const LABELS = { PENDING: "Listening for the room…", MEMBER: "In the room", SUSPECT: "Reconnecting…", EXPIRED: "Not in the room" };
+    function showState(state) {
+      if (!state) return; // TODO for later
+      $("state").textContent = LABELS[state] || state;
+      $("state").className = "big " + ({ MEMBER: "ok", SUSPECT: "warn", EXPIRED: "bad" }[state] || "");
+    }
+
+    // Called every time a chirp is decoded: send the code to the anchor as proof.
+    let valid = 0, rejected = 0;
+    async function onChirp(text) {
+      try {
+        const reply = await post("/api/proof", { code: text });
+        if (reply.result === "valid") valid++; else if (reply.result === "rejected") rejected++;
+        log(`heard ${text} -> ${reply.result}`);
+        $("stats").textContent = `Chirps accepted: ${valid}, rejected: ${rejected}`;
+        showState(reply.state);
+      } catch (err) { log("could not reach the anchor: " + err.message); }
+    }
+
+    $("join").onclick = async () => {
+      $("join").disabled = true;
+      try {
+        const name = $("name").value.trim();
+        try { localStorage.setItem("roomosName", name); } catch (e) {}
+        // Start the mic. onChirp runs for every decoded chirp.
+        const mic = await RoomAudio.listen(onChirp, (level) => { $("level").style.width = Math.min(100, level * 300) + "%"; });
+        
+        // Tell the anchor we are here.
+        const reply = await post("/api/hello", { name });
+        $("state").textContent = "Listening for the room…";
+        log(`listening at ${mic.sampleRate} Hz; the room chirps every ${reply.period} s`);
+        showState(reply.state);
+        
+        //Even when we hear nothing, ask the anchor now and then what our state is.
+        setInterval(async () => { try { showState((await post("/api/status", {})).state); } catch (e) {} }, reply.period * 1000);
+      } catch (err) {
+        $("join").disabled = false;
+        $("state").textContent = "Could not start";
+        log("error: " + (err.name || "") + " " + err.message);
+      }
+    };
+  </script>
+</body>
+</html>

@@ -57,6 +57,9 @@ def build_app(args: argparse.Namespace) -> web.Application:
     from . import beacon
     beacon.setup(app)  # add the beacon to the app and start its clock
 
+    from . import detector
+    detector.setup(app)
+
     return app
 
 
