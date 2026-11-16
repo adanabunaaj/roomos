@@ -54,6 +54,9 @@ def build_app(args: argparse.Namespace) -> web.Application:
     app.router.add_static("/static", WEB_DIR)
     app.router.add_get("/favicon.ico", no_favicon)
 
+    from . import beacon
+    beacon.setup(app)  # add the beacon to the app and start its clock
+
     return app
 
 
