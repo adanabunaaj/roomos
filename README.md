@@ -13,7 +13,7 @@ This README covers the **presence side**: how a device proves it is in the room 
 
 The sound is encoded and decoded by [ggwave](https://github.com/ggerganov/ggwave) (v0.4.0, MIT license).
 
-## Setup (10 minutes)
+## Setup 
 
 Needs Python 3.10 or newer.
 
