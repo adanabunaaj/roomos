@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoomOS mic check</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <h1>RoomOS: mic check</h1>
+  <p>This page checks: secure page, and microphone access.</p>
+
+  <p>1. Secure page (HTTPS): <b id="secure">…</b></p>
+  <p>2. Microphone: <b id="mic">not asked yet</b></p>
+  <div class="row"><button id="start">Allow microphone</button></div>
+
+  <!-- The loudness bar: the inner div gets wider when the mic hears sound. -->
+  <div class="meter"><div id="level"></div></div>
+  <p><small>Talk or clap: the green bar should move.</small></p>
+  <p id="details"></p>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // Check 1: does the browser consider this page secure?
+    // It is true on HTTPS pages (and on localhost). The mic only works when it is true.
+    $("secure").textContent = window.isSecureContext ? "yes" : "NO (the mic will be blocked)";
+    $("secure").className = window.isSecureContext ? "ok" : "bad";
+
+    // Check 2 runs when the button is tapped.
+    // Browsers only allow mic and audio to start after a tap, never on their own.
+    $("start").onclick = async () => {
+      try {
+        // Pop up for michrophone permission. 
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+        // AudioContext is the browser's audio engine.
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        await ctx.resume(); // engine is running
+
+        // An analyser to look at the sound samples coming from the mic.
+        const analyser = ctx.createAnalyser();
+        ctx.createMediaStreamSource(stream).connect(analyser);
+        const data = new Float32Array(analyser.fftSize);
+
+        $("mic").textContent = "allowed"; $("mic").className = "ok";
+        // Sample rate = how many sound measurements per second (usually 44100 or 48000).
+        $("details").textContent = "Sample rate: " + ctx.sampleRate + " Hz";
+        $("start").disabled = true;
+
+        // Redraw the loudness bar many times per second.
+        (function draw() {
+          analyser.getFloatTimeDomainData(data); 
+          let peak = 0;                          
+          for (const v of data) peak = Math.max(peak, Math.abs(v));
+          $("level").style.width = Math.min(100, peak * 300) + "%";
+          requestAnimationFrame(draw);          
+        })();
+        
+      } catch (err) {
+        // We land here if the user taps "Don't Allow" or the page is not secure.
+        $("mic").textContent = "blocked: " + err.name; $("mic").className = "bad";
+        $("details").textContent = err.message;
+      }
+    };
+  </script>
+</body>
+</html>
