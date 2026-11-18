@@ -1,6 +1,6 @@
 # RoomOS
 
-6.5820 project (Gabi Miranda, Adan Abu Naaj). 
+6.5820 project (Gabriela Miranda, Adan Abu Naaj). 
 
 This README covers the **presence side**: how a device proves it is in the room and how the anchor keeps the member list. The code is built and tested on a real Mac and iPhone. The current version tests connection over server, anchor playing chirps, phones listening to chirps, and proof of presence for a device based on room id and random code. Next step is adding and managing the members list.
 
