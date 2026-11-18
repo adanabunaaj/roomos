@@ -50,6 +50,7 @@ def build_app(args: argparse.Namespace) -> web.Application:
     app.router.add_get("/test", page("test.html"))  # chirp send/listen test
     app.router.add_get("/anchor", page("anchor.html"))  # plays the chirps
     app.router.add_get("/", page("join.html"))  # what phones open
+    app.router.add_get("/chat", page("chat.html"))
     #  /static/ :
     app.router.add_static("/static", WEB_DIR)
     app.router.add_get("/favicon.ico", no_favicon)
@@ -65,6 +66,9 @@ def build_app(args: argparse.Namespace) -> web.Application:
 
     from . import roster
     roster.setup(app)
+
+    from . import router
+    router.setup(app)
 
     return app
 
@@ -87,6 +91,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--join-after", type=int, default=2, help="M: heard chirps in a row to join")
     p.add_argument("--drop-after", type=int, default=3, help="K: missed chirps in a row to be dropped")
     p.add_argument("--suspect-after", type=int, default=1, help="S: missed chirps in a row before a member is SUSPECT")
+    p.add_argument("--strict-delivery", action="store_true", help="deliver to MEMBER only, not SUSPECT")
     return p.parse_args(argv)
 
 

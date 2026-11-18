@@ -14,6 +14,7 @@ class Device:
     hits: int = 0 #count of heard chirps back to abck
     misses: int = 0 #count of missed chirps back to back
     since_epoch: int = 0 #epoch of hello 
+    pinned: bool = False
     joined_epoch: int | None = None #most recent MEMBER time
     dropped_epoch: int | None = None #most recent EXPIRED time
 
@@ -95,12 +96,30 @@ class Roster:
         for d in self.devices.values(): 
             if d.device_id in heard: 
                 events += self._hit(d, epoch)
-            elif epoch <= d.since_epoch: 
+            elif d.pinned or epoch <= d.since_epoch: 
                 continue
             else: 
                 events += self._miss(d, epoch)
 
         return events
+
+    def force(self, device_id: str, state: str, epoch: int = 0, pin: bool = True) -> list[Event]:
+    
+        d = self.devices[device_id]
+        d.hits = d.misses = 0
+        if state == MEMBER:
+            d.pinned = pin
+            if d.state == MEMBER:
+                return []
+            d.state, d.joined_epoch = MEMBER, epoch
+            return [self._emit(Event(epoch, "joined", d.device_id, d.name, "registered by hand"))]
+        if state == EXPIRED:
+            d.pinned = False
+            if d.state == EXPIRED:
+                return []
+            d.state, d.dropped_epoch = EXPIRED, epoch
+            return [self._emit(Event(epoch, "dropped", d.device_id, d.name, "removed by hand"))]
+        raise ValueError("force() only supports MEMBER or EXPIRED")
 
     #state machine updates
     def _hit(self, d, epoch): 
@@ -158,6 +177,9 @@ class Roster:
             for e in events:
                 print(f"[roster] {e.kind:9} {e.name} ({e.device_id[:6]}) {e.reason}")
             await beacon.broadcast({"type": "roster", "devices": roster.snapshot(), "events": [e.to_json() for e in events]})
+            if events:
+                for callback in app.get("on_roster_events", []):
+                    await callback(events)
 
         def on_hello(device_id, name): 
             roster.add(device_id, name, epoch=beacon.codebook.epoch)
@@ -172,6 +194,7 @@ class Roster:
             events = roster.close_epoch(closed_epoch, heard)
             await push(events)
 
+        app["roster_push"] = push
         detector.on_hello.append(on_hello)
         detector.on_leave.append(on_leave)
         beacon.on_epoch_closed.append(on_epoch_closed)
