@@ -121,17 +121,17 @@ class Roster:
     def _miss(self, d, epoch): 
         d.misses += 1
         d.hits = 0
-
-        if d.state == MEMBER and d.misses >= self.suspect_after: 
+        
+        events = []
+        if d.state == MEMBER and d.misses >= self.suspect_after:
             d.state = SUSPECT
-            return [self._emit(Event(epoch, "suspect", d.device_id, d.name, f"missed {d.misses} chirp(s)"))]
-
-        if d.state == SUSPECT and d.misses >= self.drop_after: 
+            events.append(self._emit(Event(epoch, "suspect", d.device_id, d.name, f"missed {d.misses} chirp(s)")))
+        
+        if d.state == SUSPECT and d.misses >= self.drop_after:
             d.state = EXPIRED
             d.dropped_epoch = epoch
-            return [self._emit(Event(epoch, "dropped", d.device_id, d.name, f"missed {d.misses} chirps in a row"))]
-
-        return []
+            events.append(self._emit(Event(epoch, "dropped", d.device_id, d.name, f"missed {d.misses} chirps in a row")))
+        return events
 
     def _emit(self, e): 
         self.events.append(e)

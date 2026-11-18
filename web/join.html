@@ -33,10 +33,23 @@
     try { $("name").value = localStorage.getItem("roomosName") || ""; } catch (e) {}
 
     // Send a request to the anchor. Every request carries our deviceId.
-    async function post(path, body) {
+    async function post(path, body, retry = true) {
       const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceId, ...body }) });
+      if (res.status === 409 && retry && path !== "/api/hello") {
+        log("anchor forgot us (restart?), saying hello again");
+        await hello();
+        return post(path, body, false);
+      }
       if (!res.ok) throw new Error(res.status + " " + (await res.text()));
       return res.json();
+    }
+
+    // Introduce ourselves to the anchor. Called on Join and again after a 409.
+    async function hello() {
+      const name = $("name").value.trim();
+      const reply = await post("/api/hello", { name });
+      showState(reply.state);
+      return reply;
     }
 
     // Turn the anchor's state name into friendly text and a colour.

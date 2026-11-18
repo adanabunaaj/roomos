@@ -60,6 +60,12 @@ def build_app(args: argparse.Namespace) -> web.Application:
     from . import detector
     detector.setup(app)
 
+    from . import detector
+    detector.setup(app)
+
+    from . import roster
+    roster.setup(app)
+
     return app
 
 
@@ -80,6 +86,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--window", type=int, default=1, help="W: how many recent epochs' codes are accepted")
     p.add_argument("--join-after", type=int, default=2, help="M: heard chirps in a row to join")
     p.add_argument("--drop-after", type=int, default=3, help="K: missed chirps in a row to be dropped")
+    p.add_argument("--suspect-after", type=int, default=1, help="S: missed chirps in a row before a member is SUSPECT")
     return p.parse_args(argv)
 
 
