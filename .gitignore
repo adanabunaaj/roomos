@@ -222,3 +222,4 @@ __marimo__/
 .certs/
 logs/
 .DS_Store
+results/

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RoomOS</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>#roomScreen:not([hidden]) { display: contents; } [hidden] { display: none !important; }</style>
+</head>
+
+<body class="chat">
+<main class="app">
+
+  <!-- Screen 1: the gate. Shown until we have a room. -->
+  <div class="gate" id="gate">
+    <div class="hero" data-state="MEMBER"><svg class="px bird " viewBox="0 0 32 24" aria-hidden="true"><rect x="26" y="0" width="1" height="1" class="spark"/><rect x="26" y="1" width="1" height="1" class="spark"/><rect x="24" y="2" width="1" height="1" class="spark"/><rect x="25" y="2" width="1" height="1" class="spark"/><rect x="26" y="2" width="1" height="1" class="spark"/><rect x="27" y="2" width="1" height="1" class="spark"/><rect x="28" y="2" width="1" height="1" class="spark"/><rect x="26" y="3" width="1" height="1" class="spark"/><rect x="26" y="4" width="1" height="1" class="spark"/><rect x="3" y="1" width="1" height="1" class="spark"/><rect x="3" y="2" width="1" height="1" class="spark"/><rect x="1" y="3" width="1" height="1" class="spark"/><rect x="2" y="3" width="1" height="1" class="spark"/><rect x="3" y="3" width="1" height="1" class="spark"/><rect x="4" y="3" width="1" height="1" class="spark"/><rect x="5" y="3" width="1" height="1" class="spark"/><rect x="3" y="4" width="1" height="1" class="spark"/><rect x="3" y="5" width="1" height="1" class="spark"/><rect x="29" y="8" width="1" height="1" class="spark"/><rect x="0" y="20" width="1" height="1" class="spark"/><rect x="24" y="5" width="1" height="1" class="ring r1"/><rect x="22" y="6" width="1" height="1" class="ring r2"/><rect x="24" y="6" width="1" height="1" class="ring r1"/><rect x="20" y="7" width="1" height="1" class="ring r3"/><rect x="22" y="7" width="1" height="1" class="ring r2"/><rect x="25" y="7" width="1" height="1" class="ring r1"/><rect x="20" y="8" width="1" height="1" class="ring r3"/><rect x="22" y="8" width="1" height="1" class="ring r2"/><rect x="25" y="8" width="1" height="1" class="ring r1"/><rect x="20" y="9" width="1" height="1" class="ring r3"/><rect x="22" y="9" width="1" height="1" class="ring r2"/><rect x="25" y="9" width="1" height="1" class="ring r1"/><rect x="20" y="10" width="1" height="1" class="ring r3"/><rect x="22" y="10" width="1" height="1" class="ring r2"/><rect x="25" y="10" width="1" height="1" class="ring r1"/><rect x="20" y="11" width="1" height="1" class="ring r3"/><rect x="22" y="11" width="1" height="1" class="ring r2"/><rect x="25" y="11" width="1" height="1" class="ring r1"/><rect x="22" y="12" width="1" height="1" class="ring r2"/><rect x="24" y="12" width="1" height="1" class="ring r1"/><rect x="24" y="13" width="1" height="1" class="ring r1"/><rect x="6" y="8" width="1" height="1" class="body"/><rect x="7" y="8" width="1" height="1" class="body"/><rect x="8" y="8" width="1" height="1" class="body"/><rect x="9" y="8" width="1" height="1" class="body"/><rect x="10" y="8" width="1" height="1" class="body"/><rect x="5" y="9" width="1" height="1" class="body"/><rect x="6" y="9" width="1" height="1" class="body"/><rect x="7" y="9" width="1" height="1" class="body"/><rect x="8" y="9" width="1" height="1" class="body"/><rect x="9" y="9" width="1" height="1" class="body"/><rect x="10" y="9" width="1" height="1" class="body"/><rect x="11" y="9" width="1" height="1" class="body"/><rect x="4" y="10" width="1" height="1" class="body"/><rect x="5" y="10" width="1" height="1" class="body"/><rect x="6" y="10" width="1" height="1" class="body"/><rect x="7" y="10" width="1" height="1" class="body"/><rect x="8" y="10" width="1" height="1" class="eye"/><rect x="9" y="10" width="1" height="1" class="body"/><rect x="10" y="10" width="1" height="1" class="body"/><rect x="11" y="10" width="1" height="1" class="body"/><rect x="4" y="11" width="1" height="1" class="body"/><rect x="5" y="11" width="1" height="1" class="body"/><rect x="6" y="11" width="1" height="1" class="body"/><rect x="7" y="11" width="1" height="1" class="body"/><rect x="8" y="11" width="1" height="1" class="body"/><rect x="9" y="11" width="1" height="1" class="body"/><rect x="10" y="11" width="1" height="1" class="body"/><rect x="11" y="11" width="1" height="1" class="body"/><rect x="12" y="11" width="1" height="1" class="beak"/><rect x="13" y="11" width="1" height="1" class="beak"/><rect x="14" y="11" width="1" height="1" class="beak"/><rect x="0" y="12" width="1" height="1" class="wing"/><rect x="1" y="12" width="1" height="1" class="wing"/><rect x="3" y="12" width="1" height="1" class="body"/><rect x="4" y="12" width="1" height="1" class="body"/><rect x="5" y="12" width="1" height="1" class="body"/><rect x="6" y="12" width="1" height="1" class="body"/><rect x="7" y="12" width="1" height="1" class="body"/><rect x="8" y="12" width="1" height="1" class="body"/><rect x="9" y="12" width="1" height="1" class="body"/><rect x="10" y="12" width="1" height="1" class="body"/><rect x="11" y="12" width="1" height="1" class="body"/><rect x="12" y="12" width="1" height="1" class="body"/><rect x="1" y="13" width="1" height="1" class="wing"/><rect x="2" y="13" width="1" height="1" class="wing"/><rect x="3" y="13" width="1" height="1" class="wing"/><rect x="4" y="13" width="1" height="1" class="body"/><rect x="5" y="13" width="1" height="1" class="body"/><rect x="6" y="13" width="1" height="1" class="body"/><rect x="7" y="13" width="1" height="1" class="body"/><rect x="8" y="13" width="1" height="1" class="body"/><rect x="9" y="13" width="1" height="1" class="body"/><rect x="10" y="13" width="1" height="1" class="body"/><rect x="11" y="13" width="1" height="1" class="body"/><rect x="12" y="13" width="1" height="1" class="body"/><rect x="1" y="14" width="1" height="1" class="wing"/><rect x="2" y="14" width="1" height="1" class="wing"/><rect x="3" y="14" width="1" height="1" class="wing"/><rect x="4" y="14" width="1" height="1" class="wing"/><rect x="5" y="14" width="1" height="1" class="body"/><rect x="6" y="14" width="1" height="1" class="body"/><rect x="7" y="14" width="1" height="1" class="body"/><rect x="8" y="14" width="1" height="1" class="body"/><rect x="9" y="14" width="1" height="1" class="body"/><rect x="10" y="14" width="1" height="1" class="body"/><rect x="11" y="14" width="1" height="1" class="body"/><rect x="12" y="14" width="1" height="1" class="body"/><rect x="2" y="15" width="1" height="1" class="wing"/><rect x="3" y="15" width="1" height="1" class="wing"/><rect x="4" y="15" width="1" height="1" class="wing"/><rect x="5" y="15" width="1" height="1" class="wing"/><rect x="6" y="15" width="1" height="1" class="body"/><rect x="7" y="15" width="1" height="1" class="body"/><rect x="8" y="15" width="1" height="1" class="body"/><rect x="9" y="15" width="1" height="1" class="body"/><rect x="10" y="15" width="1" height="1" class="body"/><rect x="11" y="15" width="1" height="1" class="body"/><rect x="12" y="15" width="1" height="1" class="body"/><rect x="3" y="16" width="1" height="1" class="wing"/><rect x="4" y="16" width="1" height="1" class="wing"/><rect x="5" y="16" width="1" height="1" class="body"/><rect x="6" y="16" width="1" height="1" class="body"/><rect x="7" y="16" width="1" height="1" class="body"/><rect x="8" y="16" width="1" height="1" class="body"/><rect x="9" y="16" width="1" height="1" class="body"/><rect x="10" y="16" width="1" height="1" class="body"/><rect x="11" y="16" width="1" height="1" class="body"/><rect x="4" y="17" width="1" height="1" class="body"/><rect x="5" y="17" width="1" height="1" class="body"/><rect x="6" y="17" width="1" height="1" class="body"/><rect x="7" y="17" width="1" height="1" class="body"/><rect x="8" y="17" width="1" height="1" class="body"/><rect x="9" y="17" width="1" height="1" class="body"/><rect x="10" y="17" width="1" height="1" class="body"/><rect x="6" y="18" width="1" height="1" class="beak"/><rect x="9" y="18" width="1" height="1" class="beak"/><rect x="5" y="19" width="1" height="1" class="beak"/><rect x="6" y="19" width="1" height="1" class="beak"/><rect x="9" y="19" width="1" height="1" class="beak"/><rect x="10" y="19" width="1" height="1" class="beak"/></svg></div>
+    <h1>RoomOS</h1>
+    <p>This room chirps. Your phone listens, and when it hears the chirp twice, you're in.</p>
+    <input id="name" placeholder="What should we call you?" maxlength="40" autocomplete="nickname">
+    <button class="primary" id="join">Join the room</button>
+    <button class="quiet" id="fake" title="Only works on the anchor Mac">Join without mic (anchor only)</button>
+    <p id="gateError" class="bad" hidden></p>
+  </div>
+
+  <!-- Screen 2: the room. -->
+  <div id="roomScreen" hidden>
+    <div class="topbar">
+      <button class="quiet" id="leave" style="padding:6px 8px">Leave</button>
+      <span class="room" id="roomName">Room</span>
+    </div>
+    <header class="hero" id="hero" data-state="PENDING">
+      <svg class="px bird " viewBox="0 0 32 24" aria-hidden="true"><rect x="26" y="0" width="1" height="1" class="spark"/><rect x="26" y="1" width="1" height="1" class="spark"/><rect x="24" y="2" width="1" height="1" class="spark"/><rect x="25" y="2" width="1" height="1" class="spark"/><rect x="26" y="2" width="1" height="1" class="spark"/><rect x="27" y="2" width="1" height="1" class="spark"/><rect x="28" y="2" width="1" height="1" class="spark"/><rect x="26" y="3" width="1" height="1" class="spark"/><rect x="26" y="4" width="1" height="1" class="spark"/><rect x="3" y="1" width="1" height="1" class="spark"/><rect x="3" y="2" width="1" height="1" class="spark"/><rect x="1" y="3" width="1" height="1" class="spark"/><rect x="2" y="3" width="1" height="1" class="spark"/><rect x="3" y="3" width="1" height="1" class="spark"/><rect x="4" y="3" width="1" height="1" class="spark"/><rect x="5" y="3" width="1" height="1" class="spark"/><rect x="3" y="4" width="1" height="1" class="spark"/><rect x="3" y="5" width="1" height="1" class="spark"/><rect x="29" y="8" width="1" height="1" class="spark"/><rect x="0" y="20" width="1" height="1" class="spark"/><rect x="24" y="5" width="1" height="1" class="ring r1"/><rect x="22" y="6" width="1" height="1" class="ring r2"/><rect x="24" y="6" width="1" height="1" class="ring r1"/><rect x="20" y="7" width="1" height="1" class="ring r3"/><rect x="22" y="7" width="1" height="1" class="ring r2"/><rect x="25" y="7" width="1" height="1" class="ring r1"/><rect x="20" y="8" width="1" height="1" class="ring r3"/><rect x="22" y="8" width="1" height="1" class="ring r2"/><rect x="25" y="8" width="1" height="1" class="ring r1"/><rect x="20" y="9" width="1" height="1" class="ring r3"/><rect x="22" y="9" width="1" height="1" class="ring r2"/><rect x="25" y="9" width="1" height="1" class="ring r1"/><rect x="20" y="10" width="1" height="1" class="ring r3"/><rect x="22" y="10" width="1" height="1" class="ring r2"/><rect x="25" y="10" width="1" height="1" class="ring r1"/><rect x="20" y="11" width="1" height="1" class="ring r3"/><rect x="22" y="11" width="1" height="1" class="ring r2"/><rect x="25" y="11" width="1" height="1" class="ring r1"/><rect x="22" y="12" width="1" height="1" class="ring r2"/><rect x="24" y="12" width="1" height="1" class="ring r1"/><rect x="24" y="13" width="1" height="1" class="ring r1"/><rect x="6" y="8" width="1" height="1" class="body"/><rect x="7" y="8" width="1" height="1" class="body"/><rect x="8" y="8" width="1" height="1" class="body"/><rect x="9" y="8" width="1" height="1" class="body"/><rect x="10" y="8" width="1" height="1" class="body"/><rect x="5" y="9" width="1" height="1" class="body"/><rect x="6" y="9" width="1" height="1" class="body"/><rect x="7" y="9" width="1" height="1" class="body"/><rect x="8" y="9" width="1" height="1" class="body"/><rect x="9" y="9" width="1" height="1" class="body"/><rect x="10" y="9" width="1" height="1" class="body"/><rect x="11" y="9" width="1" height="1" class="body"/><rect x="4" y="10" width="1" height="1" class="body"/><rect x="5" y="10" width="1" height="1" class="body"/><rect x="6" y="10" width="1" height="1" class="body"/><rect x="7" y="10" width="1" height="1" class="body"/><rect x="8" y="10" width="1" height="1" class="eye"/><rect x="9" y="10" width="1" height="1" class="body"/><rect x="10" y="10" width="1" height="1" class="body"/><rect x="11" y="10" width="1" height="1" class="body"/><rect x="4" y="11" width="1" height="1" class="body"/><rect x="5" y="11" width="1" height="1" class="body"/><rect x="6" y="11" width="1" height="1" class="body"/><rect x="7" y="11" width="1" height="1" class="body"/><rect x="8" y="11" width="1" height="1" class="body"/><rect x="9" y="11" width="1" height="1" class="body"/><rect x="10" y="11" width="1" height="1" class="body"/><rect x="11" y="11" width="1" height="1" class="body"/><rect x="12" y="11" width="1" height="1" class="beak"/><rect x="13" y="11" width="1" height="1" class="beak"/><rect x="14" y="11" width="1" height="1" class="beak"/><rect x="0" y="12" width="1" height="1" class="wing"/><rect x="1" y="12" width="1" height="1" class="wing"/><rect x="3" y="12" width="1" height="1" class="body"/><rect x="4" y="12" width="1" height="1" class="body"/><rect x="5" y="12" width="1" height="1" class="body"/><rect x="6" y="12" width="1" height="1" class="body"/><rect x="7" y="12" width="1" height="1" class="body"/><rect x="8" y="12" width="1" height="1" class="body"/><rect x="9" y="12" width="1" height="1" class="body"/><rect x="10" y="12" width="1" height="1" class="body"/><rect x="11" y="12" width="1" height="1" class="body"/><rect x="12" y="12" width="1" height="1" class="body"/><rect x="1" y="13" width="1" height="1" class="wing"/><rect x="2" y="13" width="1" height="1" class="wing"/><rect x="3" y="13" width="1" height="1" class="wing"/><rect x="4" y="13" width="1" height="1" class="body"/><rect x="5" y="13" width="1" height="1" class="body"/><rect x="6" y="13" width="1" height="1" class="body"/><rect x="7" y="13" width="1" height="1" class="body"/><rect x="8" y="13" width="1" height="1" class="body"/><rect x="9" y="13" width="1" height="1" class="body"/><rect x="10" y="13" width="1" height="1" class="body"/><rect x="11" y="13" width="1" height="1" class="body"/><rect x="12" y="13" width="1" height="1" class="body"/><rect x="1" y="14" width="1" height="1" class="wing"/><rect x="2" y="14" width="1" height="1" class="wing"/><rect x="3" y="14" width="1" height="1" class="wing"/><rect x="4" y="14" width="1" height="1" class="wing"/><rect x="5" y="14" width="1" height="1" class="body"/><rect x="6" y="14" width="1" height="1" class="body"/><rect x="7" y="14" width="1" height="1" class="body"/><rect x="8" y="14" width="1" height="1" class="body"/><rect x="9" y="14" width="1" height="1" class="body"/><rect x="10" y="14" width="1" height="1" class="body"/><rect x="11" y="14" width="1" height="1" class="body"/><rect x="12" y="14" width="1" height="1" class="body"/><rect x="2" y="15" width="1" height="1" class="wing"/><rect x="3" y="15" width="1" height="1" class="wing"/><rect x="4" y="15" width="1" height="1" class="wing"/><rect x="5" y="15" width="1" height="1" class="wing"/><rect x="6" y="15" width="1" height="1" class="body"/><rect x="7" y="15" width="1" height="1" class="body"/><rect x="8" y="15" width="1" height="1" class="body"/><rect x="9" y="15" width="1" height="1" class="body"/><rect x="10" y="15" width="1" height="1" class="body"/><rect x="11" y="15" width="1" height="1" class="body"/><rect x="12" y="15" width="1" height="1" class="body"/><rect x="3" y="16" width="1" height="1" class="wing"/><rect x="4" y="16" width="1" height="1" class="wing"/><rect x="5" y="16" width="1" height="1" class="body"/><rect x="6" y="16" width="1" height="1" class="body"/><rect x="7" y="16" width="1" height="1" class="body"/><rect x="8" y="16" width="1" height="1" class="body"/><rect x="9" y="16" width="1" height="1" class="body"/><rect x="10" y="16" width="1" height="1" class="body"/><rect x="11" y="16" width="1" height="1" class="body"/><rect x="4" y="17" width="1" height="1" class="body"/><rect x="5" y="17" width="1" height="1" class="body"/><rect x="6" y="17" width="1" height="1" class="body"/><rect x="7" y="17" width="1" height="1" class="body"/><rect x="8" y="17" width="1" height="1" class="body"/><rect x="9" y="17" width="1" height="1" class="body"/><rect x="10" y="17" width="1" height="1" class="body"/><rect x="6" y="18" width="1" height="1" class="beak"/><rect x="9" y="18" width="1" height="1" class="beak"/><rect x="5" y="19" width="1" height="1" class="beak"/><rect x="6" y="19" width="1" height="1" class="beak"/><rect x="9" y="19" width="1" height="1" class="beak"/><rect x="10" y="19" width="1" height="1" class="beak"/></svg>
+      <div><h1 class="hero-title" id="title">Listening for the room</h1><p class="hero-meta" id="meta"></p></div>
+    </header>
+    <div class="level"><div id="level"></div></div>
+    <section class="people" id="people"></section>
+    <section class="thread" id="thread"></section>
+    <footer class="compose">
+      <input id="text" placeholder="You can talk once you're in" disabled>
+      <button id="send" disabled>Send</button>
+    </footer>
+    <details class="debug"><summary>Debug log</summary><div class="log" id="log"></div></details>
+  </div>
+
+</main>
+
+<script src="/static/ggwave.js"></script>
+<script src="/static/audio.js"></script>
+<script src="/static/roomos.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const HEART = '<svg class="px heart" viewBox="0 0 7 6" aria-hidden="true"><path d="M1 0h1v1h-1zM2 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM3 5h1v1h-1z"/></svg>';
+  const log = (line) => { $("log").textContent = new Date().toLocaleTimeString() + "  " + line + "\n" + $("log").textContent.slice(0, 20000); };
+  try { $("name").value = localStorage.getItem("roomosName") || ""; } catch (e) {}
+
+  // What the bird says in each state.
+  const TITLES = { PENDING: "Listening for the room", MEMBER: "You're in!", SUSPECT: "Hmm, missed a chirp", EXPIRED: "The room can't hear you" };
+  const META = {
+    PENDING: (h, M) => `Heard ${h} of ${M} chirps`,
+    MEMBER: () => "Only people in this room can read this",
+    SUSPECT: () => "Still in. A few more misses and you're out",
+    EXPIRED: () => "Walk back in to rejoin",
+  };
+
+  let room = null;
+  let dmTarget = null;      // deviceId we are whispering to, or null for the room
+  let heardInARow = 0;      // chirps heard since the last miss, for the rings while PENDING
+  const JOIN_AFTER = 2;     // M, only used for the "heard 1 of 2" text
+
+  function setRings(n) {
+    for (let i = 1; i <= 3; i++) $("hero").querySelectorAll(".ring.r" + i).forEach((r) => r.classList.toggle("on", i <= n));
+  }
+
+  function showState(state) {
+    $("hero").dataset.state = state || "PENDING";
+    $("title").textContent = TITLES[state] || "Listening for the room";
+    $("meta").textContent = (META[state] || META.PENDING)(heardInARow, JOIN_AFTER);
+    if (state === "PENDING") setRings(Math.min(3, heardInARow));
+    const can = state === "MEMBER" || state === "SUSPECT";
+    $("text").disabled = $("send").disabled = !can;
+    $("text").placeholder = can ? (dmTarget ? "Whisper to " + nameOf(dmTarget) : "Message the room") : (state === "EXPIRED" ? "Come back to keep talking" : "You can talk once you're in");
+  }
+
+  const nameOf = (id) => (room.members().find((m) => m.deviceId === id) || {}).name || "someone";
+
+  function showMembers(list) {
+    $("people").innerHTML = "";
+    for (const m of list) {
+      const tag = document.createElement("span");
+      const me = m.deviceId === room.me();
+      tag.className = "person" + (me ? " me" : "") + (m.deviceId === dmTarget ? " selected" : "") + (m.state === "SUSPECT" ? " SUSPECT" : "");
+      tag.innerHTML = HEART + (me ? m.name + " (you)" : m.name);
+      if (!me) tag.onclick = () => { dmTarget = dmTarget === m.deviceId ? null : m.deviceId; showState(room.state()); showMembers(room.members()); };
+      $("people").appendChild(tag);
+    }
+  }
+
+  function showMessage(m) {
+    const mine = m.from === room.me();
+    const dm = m.to !== "room";
+    const div = document.createElement("div");
+    div.className = "bubble" + (dm ? " dm" : "") + (mine ? " mine" : "");
+    const who = document.createElement("span"); who.className = "who";
+    who.textContent = dm ? (mine ? "you whisper to " + nameOf(m.to) : m.fromName + " whispers") : (mine ? "you" : m.fromName);
+    div.append(who, document.createTextNode(String(m.body)));
+    $("thread").appendChild(div);
+    $("thread").scrollTop = $("thread").scrollHeight;
+  }
+
+  function system(text, out = false) {
+    const div = document.createElement("div");
+    div.className = "system" + (out ? " out" : "");
+    div.innerHTML = HEART + " " + text;
+    $("thread").appendChild(div);
+    $("thread").scrollTop = $("thread").scrollHeight;
+  }
+
+  async function start(fake) {
+    $("join").disabled = $("fake").disabled = true;
+    $("gateError").hidden = true;
+    const name = $("name").value.trim() || "Someone";
+    try { localStorage.setItem("roomosName", name); } catch (e) {}
+    try {
+      room = await RoomOS.join({ name, fake });
+      $("gate").hidden = true;
+      $("roomScreen").hidden = false;
+      room.on("log", log)
+          .on("level", (l) => { $("level").style.width = Math.min(100, l * 300) + "%"; })
+          .on("chirp", (code, result) => {
+            if (result === "valid") { heardInARow++; $("hero").classList.remove("heard"); void $("hero").offsetWidth; $("hero").classList.add("heard"); }
+            else if (result === "rejected") heardInARow = 0;
+            $("roomName").textContent = "Room " + code.slice(0, 2);
+            showState(room.state());
+          })
+          .on("state", (s, was) => {
+            if (s === "EXPIRED") { heardInARow = 0; system("You're out of the room. What's said in here stays in here.", true); }
+            if (s === "MEMBER" && was !== "SUSPECT") system("You're in. Say hi!");
+            showState(s);
+            log("state " + was + " -> " + s);
+          })
+          .on("members", showMembers)
+          .on("memberJoined", (m) => system(m.name + " is here"))
+          .on("memberLeft", (m) => { system(m.name + " left", true); if (dmTarget === m.deviceId) { dmTarget = null; showState(room.state()); } })
+          .on("message", showMessage);
+      showState(room.state());
+    } catch (err) {
+      $("join").disabled = $("fake").disabled = false;
+      $("gateError").hidden = false;
+      $("gateError").textContent = err.name === "NotAllowedError" ? "The mic was blocked. Allow it and try again." : "Could not join: " + err.message;
+      log("error: " + (err.name || "") + " " + err.message);
+    }
+  }
+  $("join").onclick = () => start(false);
+  $("fake").onclick = () => start(true);
+
+  async function send() {
+    const text = $("text").value.trim();
+    if (!text || !room) return;
+    $("text").value = "";
+    try {
+      const t0 = performance.now();
+      const ack = await (dmTarget ? room.sendTo(dmTarget, text) : room.send(text));
+      log(`sent #${ack.id} to ${ack.delivered} device(s), ack in ${(performance.now() - t0).toFixed(0)} ms`);
+    } catch (err) { system("Not sent: " + err.message, true); }
+  }
+  $("send").onclick = send;
+  $("text").onkeydown = (e) => { if (e.key === "Enter") send(); };
+
+  $("leave").onclick = async () => {
+    await room.leave();
+    room = null; dmTarget = null; heardInARow = 0;
+    $("roomScreen").hidden = true; $("gate").hidden = false;
+    $("join").disabled = $("fake").disabled = false;
+    $("people").innerHTML = ""; $("thread").innerHTML = "";
+  };
+</script>
+</body>
+</html>

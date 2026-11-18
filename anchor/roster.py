@@ -69,7 +69,7 @@ class Roster:
         return [d.device_id for d in self.devices.values() if d.state in allowed]
 
     #calls to modify state
-    def add(self, device_id, name, epoch): 
+    def add(self, device_id, name, epoch=0): 
         d = self.devices.get(device_id)
         if d is None: 
             #create new
@@ -79,7 +79,7 @@ class Roster:
             d.name = name 
         return d
 
-    def remove(self, device_id, epoch): 
+    def remove(self, device_id, epoch=0): 
         d = self.devices.pop(device_id, None)
         if d is None: 
             return None 
@@ -156,45 +156,45 @@ class Roster:
         self.events.append(e)
         return e
 
-    #live server methods
-    def setup(app): 
-        """
-            Called once from server.py, after beacon.setup and detector.setup:
-    
-            from . import roster
-            roster.setup(app)
-        """
+#live server 
+def setup(app): 
+    """
+        Called once from server.py, after beacon.setup and detector.setup:
 
-        if "beacon" not in app or "detector" not in app: 
-            raise RuntimeError("roster needs the beacon and the detector, enable them first")
-        args = app["args"]
-        beacon = app["beacon"]
-        detector = app["detector"]
-        roster = app["roster"] = Roster(join_after=args.join_after, drop_after=args.drop_after,
-                                    suspect_after=getattr(args, "suspect_after", 1))
+        from . import roster
+        roster.setup(app)
+    """
 
-        async def push(events): 
-            for e in events:
-                print(f"[roster] {e.kind:9} {e.name} ({e.device_id[:6]}) {e.reason}")
-            await beacon.broadcast({"type": "roster", "devices": roster.snapshot(), "events": [e.to_json() for e in events]})
-            if events:
-                for callback in app.get("on_roster_events", []):
-                    await callback(events)
+    if "beacon" not in app or "detector" not in app: 
+        raise RuntimeError("roster needs the beacon and the detector, enable them first")
+    args = app["args"]
+    beacon = app["beacon"]
+    detector = app["detector"]
+    roster = app["roster"] = Roster(join_after=args.join_after, drop_after=args.drop_after,
+                                suspect_after=getattr(args, "suspect_after", 1))
 
-        def on_hello(device_id, name): 
-            roster.add(device_id, name, epoch=beacon.codebook.epoch)
-            asyncio.get_running_loop().create_task(push([]))
+    async def push(events): 
+        for e in events:
+            print(f"[roster] {e.kind:9} {e.name} ({e.device_id[:6]}) {e.reason}")
+        await beacon.broadcast({"type": "roster", "devices": roster.snapshot(), "events": [e.to_json() for e in events]})
+        if events:
+            for callback in app.get("on_roster_events", []):
+                await callback(events)
 
-        async def on_leave(device_id):
-            e = roster.remove(device_id, epoch=beacon.codebook.epoch)
-            await push([e] if e else [])
+    def on_hello(device_id, name): 
+        roster.add(device_id, name, epoch=beacon.codebook.epoch)
+        asyncio.get_running_loop().create_task(push([]))
 
-        async def on_epoch_closed(closed_epoch):
-            heard = detector.heard.get(closed_epoch, set())
-            events = roster.close_epoch(closed_epoch, heard)
-            await push(events)
+    async def on_leave(device_id):
+        e = roster.remove(device_id, epoch=beacon.codebook.epoch)
+        await push([e] if e else [])
 
-        app["roster_push"] = push
-        detector.on_hello.append(on_hello)
-        detector.on_leave.append(on_leave)
-        beacon.on_epoch_closed.append(on_epoch_closed)
+    async def on_epoch_closed(closed_epoch):
+        heard = detector.heard.get(closed_epoch, set())
+        events = roster.close_epoch(closed_epoch, heard)
+        await push(events)
+
+    app["roster_push"] = push
+    detector.on_hello.append(on_hello)
+    detector.on_leave.append(on_leave)
+    beacon.on_epoch_closed.append(on_epoch_closed)

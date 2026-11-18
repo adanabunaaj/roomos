@@ -1,17 +1,180 @@
-:root { color-scheme: light dark; }
-body { font-family: -apple-system, system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; line-height: 1.4; }
-h1 { font-size: 1.3rem; margin: 0 0 12px; }
-button { font-size: 1.05rem; padding: 12px 18px; border-radius: 10px; border: 1px solid #888; background: #2563eb; color: white; }
-button.secondary { background: transparent; color: inherit; }
-button:disabled { opacity: 0.5; }
-input, select { font-size: 1rem; padding: 8px; border-radius: 8px; border: 1px solid #888; max-width: 100%; }
+/* RoomOS styles: pastel pixel-art.
+   chat.html uses .app / .hero / .people / .thread / .compose and the pixel sprites.
+   The older pages (join, anchor, mic, test) keep using .row / .big / .meter / .log /
+   .pill / table, restyled here so they match. */
+
+:root {
+  color-scheme: light;
+  --sky: #fff6c9;            /* pale yellow, top of the gradient */
+  --blush: #f9d3e0;          /* pink, bottom of the gradient */
+  --card: #f7d9e6;           /* pink panel */
+  --card-2: #efe0f6;         /* lavender panel */
+  --paper: #fff8f3;
+  --ink: #5a3d8f;            /* purple text */
+  --ink-dark: #3f2a6b;
+  --muted: #9b86b8;
+  --line: #e2b9d0;
+  --heart: #f28fa8;          /* pixel heart pink */
+  --in: #63c9a0;             /* mint */
+  --in-soft: #dcf5ea;
+  --wait: #f5c35a;           /* yellow */
+  --wait-soft: #fff0c7;
+  --out: #f08080;            /* coral */
+  --out-soft: #fde0e0;
+  --dm: #8b7bf0;             /* lilac */
+  --dm-soft: #e8e3ff;
+  --bird: #ffd97a; --bird-2: #f1b94f; --beak: #f28f6b; --eye: #3f2a6b;
+  --display: "Impact", "Arial Narrow", "Oswald", "Helvetica Neue", system-ui, sans-serif;
+  --body: -apple-system, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  --px: 3px;                 /* the size of one "pixel" in borders */
+}
+
+* { box-sizing: border-box; }
+html { height: 100%; }
+body {
+  margin: 0 auto; min-height: 100%; max-width: 640px; padding: 16px;
+  font-family: var(--body); font-size: 16px; line-height: 1.45; color: var(--ink);
+  background: linear-gradient(180deg, var(--sky), var(--blush)) fixed;
+  -webkit-font-smoothing: antialiased;
+}
+body.chat { max-width: none; padding: 0; }
+h1, h2, .display {
+  font-family: var(--display); font-stretch: condensed; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink);
+}
+h1 { font-size: 1.6rem; margin: 0 0 12px; }
+h2 { font-size: 1.1rem; margin: 20px 0 8px; }
+small { color: var(--muted); font-size: 0.85rem; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+svg.px { shape-rendering: crispEdges; display: block; }
+
+/* Pixel corners: cut one "pixel" off each corner, like the reference buttons. */
+.px-box {
+  --n: var(--px);
+  clip-path: polygon(var(--n) 0, calc(100% - var(--n)) 0, 100% var(--n), 100% calc(100% - var(--n)),
+                     calc(100% - var(--n)) 100%, var(--n) 100%, 0 calc(100% - var(--n)), 0 var(--n));
+}
+
+/* ---------- controls ---------- */
+button {
+  font-family: var(--display); font-stretch: condensed; font-size: 1.05rem; letter-spacing: 0.06em;
+  text-transform: uppercase; font-weight: 500;
+  padding: 11px 20px; border: 0; color: var(--ink);
+  background: var(--paper); cursor: pointer; position: relative;
+  box-shadow: 0 0 0 var(--px) var(--line), 0 var(--px) 0 var(--px) #d9a7c2;
+  margin: var(--px);
+}
+button:active:not(:disabled) { transform: translateY(var(--px)); box-shadow: 0 0 0 var(--px) var(--line); }
+button.primary, .compose button { background: var(--heart); color: #fff; box-shadow: 0 0 0 var(--px) #e07a97, 0 var(--px) 0 var(--px) #c9627f; }
+button.quiet { background: transparent; box-shadow: none; color: var(--muted); font-size: 0.95rem; }
+button:disabled { opacity: 0.45; cursor: default; }
+button .heart { display: inline-block; vertical-align: -2px; margin-right: 8px; }
+input, select {
+  font: inherit; font-size: 1rem; color: var(--ink-dark);
+  padding: 11px 14px; border: 0; background: var(--paper);
+  box-shadow: 0 0 0 var(--px) var(--line); margin: var(--px); max-width: 100%;
+}
+input:focus { outline: none; box-shadow: 0 0 0 var(--px) var(--ink); }
+input::placeholder { color: #bca7d3; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
-.ok { color: #16a34a; } .bad { color: #dc2626; } .warn { color: #d97706; }
-.big { font-size: 1.6rem; font-weight: 600; margin: 12px 0; }
-.meter { height: 14px; background: #8883; border-radius: 7px; overflow: hidden; }
-.meter > div { height: 100%; width: 0; background: #16a34a; }
-.log { font-family: ui-monospace, Menlo, monospace; font-size: 0.82rem; white-space: pre-wrap; border: 1px solid #8885; border-radius: 8px; padding: 8px; height: 220px; overflow-y: auto; }
-table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid #8884; }
-.pill { padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
-.MEMBER { background: #16a34a33; } .SUSPECT { background: #d9770633; } .PENDING { background: #8883; } .EXPIRED { background: #dc262633; }
-small { opacity: 0.7; }
+
+/* ---------- the chat app (chat.html) ---------- */
+.app {
+  max-width: 430px; margin: 0 auto; min-height: 100dvh;
+  display: flex; flex-direction: column;
+  background: var(--card);
+}
+@media (min-width: 480px) {
+  .app { min-height: 0; height: 100dvh; max-height: 900px; margin: 24px auto; border-radius: 28px; overflow: hidden;
+         box-shadow: 0 0 0 3px #fff8, 0 20px 50px #5a3d8f22; }
+}
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 0; }
+.topbar .menu { width: 22px; display: grid; gap: 4px; } .topbar .menu i { height: 3px; background: var(--ink); display: block; }
+.topbar .room { font-family: var(--display); font-stretch: condensed; text-transform: uppercase; letter-spacing: .06em; font-size: .95rem; color: var(--ink); }
+
+/* The hero: a pixel bird listening for the room's chirp. */
+.hero { display: grid; grid-template-columns: 128px 1fr; gap: 10px; align-items: center; padding: 10px 18px 8px; position: relative; }
+.hero svg.px { width: 128px; height: 96px; }
+.hero .body { fill: var(--bird); } .hero .wing { fill: var(--bird-2); } .hero .beak { fill: var(--beak); } .hero .eye { fill: var(--eye); }
+.hero .ring { fill: var(--line); } .hero .ring.on { fill: var(--in); }
+.hero .spark { fill: var(--heart); }
+.hero-title { font-size: 1.7rem; line-height: 1; margin: 0; }
+.hero-meta { color: var(--muted); font-size: 0.9rem; margin: 6px 0 0; font-variant-numeric: tabular-nums; }
+.hero[data-state="PENDING"] svg.bird { animation: bob 1.2s steps(2, end) infinite; }
+.hero[data-state="MEMBER"] .ring { fill: var(--in); }
+.hero[data-state="MEMBER"] svg.bird { animation: bob 1.2s steps(2, end) infinite; }
+.hero[data-state="MEMBER"] .spark { animation: twinkle 1.6s steps(2, end) infinite; }
+.hero[data-state="SUSPECT"] .ring { fill: var(--wait); }
+.hero[data-state="SUSPECT"] svg.bird { animation: shiver .3s steps(2, end) infinite; }
+.hero[data-state="SUSPECT"] .hero-title { color: #d19a1f; }
+.hero[data-state="EXPIRED"] .body { fill: #d9cfd6; } .hero[data-state="EXPIRED"] .wing { fill: #c3b6c1; }
+.hero[data-state="EXPIRED"] .ring { fill: var(--out-soft); } .hero[data-state="EXPIRED"] .spark { fill: #d9cfd6; }
+.hero[data-state="EXPIRED"] .hero-title { color: var(--out); }
+.hero.heard .ring { animation: blink .6s steps(2, end) 2; }
+@keyframes bob     { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes shiver  { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes blink   { 0%, 100% { fill: var(--in); } 50% { fill: #fff; } }
+@media (prefers-reduced-motion: reduce) { .hero * { animation: none !important; } }
+
+/* The mic level: a pixel bar under the hero. */
+.level { height: 6px; margin: 0 18px; background: #fff8; overflow: hidden; }
+.level > div { height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--in) 0 6px, #fff0 6px 8px); transition: width .08s linear; }
+
+/* Who is here: pixel name tags with a heart that shows their state. */
+.people { display: flex; gap: 10px; overflow-x: auto; padding: 14px 18px 12px; scrollbar-width: none; }
+.people::-webkit-scrollbar { display: none; }
+.people:empty::before { content: "Nobody here yet"; color: var(--muted); font-size: 0.9rem; }
+.person {
+  flex: none; display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 11px 6px 9px; font-size: 0.9rem; font-weight: 700; color: var(--ink);
+  background: var(--paper); box-shadow: 0 0 0 var(--px) var(--line); margin: var(--px); cursor: pointer;
+}
+.person svg { width: 12px; height: 11px; } .person svg path { fill: var(--in); }
+.person.SUSPECT svg path { fill: var(--wait); }
+.person.me { cursor: default; color: var(--muted); }
+.person.selected { box-shadow: 0 0 0 var(--px) var(--dm); color: var(--dm); background: var(--dm-soft); }
+
+/* The messages: pixel speech boxes. */
+.thread { flex: 1; overflow-y: auto; padding: 12px 18px; display: flex; flex-direction: column; gap: 10px; background: var(--card-2); }
+.thread:empty::before { content: "It's quiet in here. Say something, only this room will hear it."; color: var(--muted); margin: auto; text-align: center; max-width: 24ch; }
+.bubble { max-width: 82%; padding: 8px 13px; background: var(--paper); color: var(--ink-dark); align-self: flex-start; box-shadow: 0 0 0 var(--px) #fff, 0 0 0 calc(2 * var(--px)) var(--line); margin: calc(2 * var(--px)); }
+.bubble .who { display: block; font-family: var(--display); font-stretch: condensed; text-transform: uppercase; letter-spacing: .06em; font-size: 0.78rem; color: var(--muted); margin-bottom: 1px; }
+.bubble.mine { align-self: flex-end; background: var(--heart); color: #fff; box-shadow: 0 0 0 var(--px) #fff, 0 0 0 calc(2 * var(--px)) #e07a97; }
+.bubble.mine .who { color: #fffc; }
+.bubble.dm { background: var(--dm-soft); box-shadow: 0 0 0 var(--px) #fff, 0 0 0 calc(2 * var(--px)) var(--dm); }
+.bubble.dm .who { color: var(--dm); }
+.bubble.dm.mine { background: var(--dm); color: #fff; }
+.bubble.dm.mine .who { color: #fffc; }
+.system { align-self: center; font-size: 0.8rem; color: var(--muted); padding: 2px 12px; text-align: center; display: inline-flex; align-items: center; gap: 6px; }
+.system svg { width: 12px; height: 11px; } .system svg path { fill: var(--heart); }
+.system.out { color: var(--out); } .system.out svg path { fill: var(--out); }
+
+/* Writing a message. */
+.compose { display: flex; gap: 10px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: var(--card); }
+.compose input { flex: 1; }
+.compose button { padding-inline: 16px; }
+
+/* The join screen (shown before there is a room). */
+.gate { padding: 28px 26px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.gate .hero { grid-template-columns: 1fr; padding: 0; justify-items: start; }
+.gate .hero svg.px { width: 176px; height: 132px; }
+.gate h1 { font-size: 2.9rem; line-height: .95; margin: 4px 0 0; }
+.gate p { margin: 0 0 8px; color: var(--ink); opacity: .8; max-width: 28ch; }
+.gate input { width: calc(100% - 2 * var(--px)); }
+.gate .quiet { align-self: flex-start; }
+
+/* The debug log, tucked away. */
+details.debug { padding: 0 16px 10px; } details.debug summary { color: var(--muted); font-size: 0.8rem; cursor: pointer; }
+
+/* ---------- older pages (join, anchor, mic, test) ---------- */
+.ok { color: var(--in); } .bad { color: var(--out); } .warn { color: #d19a1f; }
+.big { font-family: var(--display); font-stretch: condensed; text-transform: uppercase; letter-spacing: .04em; font-size: 1.6rem; margin: 12px 0; }
+.meter { height: 10px; background: #fff8; overflow: hidden; box-shadow: 0 0 0 var(--px) var(--line); }
+.meter > div { height: 100%; width: 0; background: var(--in); }
+.log { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; white-space: pre-wrap; background: var(--paper); box-shadow: 0 0 0 var(--px) var(--line); padding: 10px; height: 220px; overflow-y: auto; color: var(--ink-dark); }
+table { border-collapse: collapse; width: 100%; background: var(--paper); box-shadow: 0 0 0 var(--px) var(--line); }
+td, th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); } th { font-family: var(--display); font-stretch: condensed; text-transform: uppercase; letter-spacing: .06em; font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+.pill { padding: 2px 10px; font-size: 0.8rem; font-weight: 700; font-family: var(--display); font-stretch: condensed; text-transform: uppercase; letter-spacing: .06em; }
+.MEMBER { background: var(--in-soft); color: #2f9a71; } .SUSPECT { background: var(--wait-soft); color: #d19a1f; }
+.PENDING { background: #fff8; color: var(--muted); } .EXPIRED { background: var(--out-soft); color: var(--out); }
