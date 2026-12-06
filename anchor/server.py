@@ -39,9 +39,18 @@ def is_local(request: web.Request) -> bool:
     return bool(peer) and peer[0] in ("127.0.0.1", "::1") #returns true if this is the same machine
 
 
+@web.middleware
+async def no_cache(request: web.Request, handler):
+    """Tell browsers never to keep old copies of our pages and scripts."""
+    response = await handler(request)
+    if not response.prepared:
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 def build_app(args: argparse.Namespace) -> web.Application:
     """Create the web app and say which address shows which page."""
-    app = web.Application()
+    app = web.Application(middlewares=[no_cache])
     
     app["args"] = args
 
