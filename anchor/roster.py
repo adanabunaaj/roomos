@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 
 
 PENDING, MEMBER, SUSPECT, EXPIRED = "PENDING", "MEMBER", "SUSPECT", "EXPIRED"
+FORGET_AFTER = 20  # missed chirps in a row before a device that is not in the room is forgotten
 
 @dataclass
 class Device: 
@@ -193,6 +194,16 @@ def setup(app):
         heard = detector.heard.get(closed_epoch, set())
         events = roster.close_epoch(closed_epoch, heard)
         await push(events)
+
+        # Forget devices that are not in the room and have been missing for a while.
+        stale = [d.device_id for d in roster.devices.values()
+                 if not d.pinned and d.state in (PENDING, EXPIRED) and d.misses >= FORGET_AFTER]
+        for device_id in stale:
+            print(f"[roster] forgot  {roster.devices.pop(device_id).name} ({device_id[:6]})")
+            detector.names.pop(device_id, None)
+            detector.tokens.pop(device_id, None)
+        if stale:
+            await push([])
 
     app["roster_push"] = push
     detector.on_hello.append(on_hello)
