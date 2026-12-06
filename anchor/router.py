@@ -223,7 +223,8 @@ async def fake(request: web.Request) -> web.Response:
     detector = app["detector"]
     epoch = app["beacon"].codebook.epoch
     name = str(data.get("name") or "")[:40] or device_id[:6]
-    detector.names.setdefault(device_id, name)
+    from .detector import unique_name
+    detector.names.setdefault(device_id, unique_name(detector, device_id, name))
     token = detector.tokens.setdefault(device_id, secrets.token_urlsafe(16))
     roster.add(device_id, detector.names[device_id], epoch=epoch)
     state = data.get("state", MEMBER)

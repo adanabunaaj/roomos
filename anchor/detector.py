@@ -57,6 +57,15 @@ def check_token(detector: Detector, data:dict) -> None:
     
 
 
+def unique_name(detector: Detector, device_id: str, name: str) -> str:
+    """If another device already uses this name, add a number: "Adan 2"."""
+    taken = {n for d, n in detector.names.items() if d != device_id}
+    base, i = name, 2
+    while name in taken:
+        name, i = f"{base} {i}", i + 1
+    return name
+
+
 def status_for(app: web.Application, device_id: str) -> dict:
     """What we tell the phone about itself - the status."""
     roster = app.get("roster")
@@ -73,6 +82,7 @@ async def hello(request: web.Request) -> web.Response:
         check_token(detector, data)
     token = detector.tokens.setdefault(data["deviceId"], secrets.token_urlsafe(16))
     name = str(data.get("name") or "")[:40] or data["deviceId"][:6]
+    name = unique_name(detector, data["deviceId"], name)
     detector.names[data["deviceId"]] = name
     for callback in detector.on_hello:
         callback(data["deviceId"], name)
