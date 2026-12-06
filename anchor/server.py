@@ -61,9 +61,6 @@ def build_app(args: argparse.Namespace) -> web.Application:
     from . import detector
     detector.setup(app)
 
-    from . import detector
-    detector.setup(app)
-
     from . import roster
     roster.setup(app)
 
