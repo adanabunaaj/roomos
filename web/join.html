@@ -31,17 +31,21 @@
     try { deviceId = localStorage.getItem("roomosDeviceId") || makeId(); localStorage.setItem("roomosDeviceId", deviceId); }
     catch (e) { deviceId = makeId(); }
     try { $("name").value = localStorage.getItem("roomosName") || ""; } catch (e) {}
+    let token = null;  // our secret session token, given by the anchor at hello
+    try { token = localStorage.getItem("roomosToken"); } catch (e) {}
 
     // Send a request to the anchor. Every request carries our deviceId.
     async function post(path, body, retry = true) {
-      const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceId, ...body }) });
+      const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceId, token, ...body }) });
       if (res.status === 409 && retry && path !== "/api/hello") {
         log("anchor forgot us (restart?), saying hello again");
         await hello();
         return post(path, body, false);
       }
       if (!res.ok) throw new Error(res.status + " " + (await res.text()));
-      return res.json();
+      const data = await res.json();
+      if (data.token) { token = data.token; try { localStorage.setItem("roomosToken", token); } catch (e) {} }
+      return data;
     }
 
     // Introduce ourselves to the anchor. Called on Join and again after a 409.

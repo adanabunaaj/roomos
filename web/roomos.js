@@ -15,6 +15,8 @@ const RoomOS = (() => {
 
   async function join({ name = "", fake = false } = {}) {
     const me = deviceId();
+    let token = null; 
+    try { token = localStorage.getItem("roomosToken"); } catch (e) {}
     const listeners = {};
     const emit = (event, ...args) => (listeners[event] || []).forEach((fn) => { try { fn(...args); } catch (e) { console.error(e); } });
     const log = (text) => emit("log", text);
@@ -31,14 +33,16 @@ const RoomOS = (() => {
 
     //HTTP to the anchor 
     async function post(path, body, retry = true) {
-      const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceId: me, ...body }) });
+      const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceId: me,token,  ...body }) });
       if (res.status === 409 && retry && path !== "/api/hello") {
         log("anchor forgot us (restart?), saying hello again");
         await hello();
         return post(path, body, false);
       }
       if (!res.ok) throw new Error(res.status + " " + (await res.text()));
-      return res.json();
+      const data = await res.json();
+      if (data.token) { token = data.token; try { localStorage.setItem("roomosToken", token); } catch (e) {} }
+      return data;
     }
     async function hello() {
       const reply = await post("/api/hello", { name });
@@ -68,7 +72,7 @@ const RoomOS = (() => {
       if (closed || (ws && ws.readyState <= WebSocket.OPEN)) return;
       const url = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/room";
       ws = new WebSocket(url);
-      ws.onopen = () => ws.send(JSON.stringify({ type: "auth", deviceId: me }));
+      ws.onopen = () => ws.send(JSON.stringify({ type: "auth", deviceId: me, token }));
       ws.onmessage = (ev) => handle(JSON.parse(ev.data));
       ws.onerror = () => log("socket error");
       ws.onclose = (ev) => {

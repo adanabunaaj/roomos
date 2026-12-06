@@ -12,12 +12,14 @@ app["detector"].heard[epoch] = set of device ids that proved they heard that epo
 Membership is built on that.
 """
 import time
+import secrets
 
 from aiohttp import web
 
 class Detector:
     def __init__(self):
         self.names: dict[str, str] = {}  # device id -> display name
+        self.tokens: dict[str, str] = {} #device id -> its current session token
         self.heard: dict[int, set[str]] = {}  # epoch -> device ids with a valid proof
         self.on_hello = []  # functions to call when a device says hello 
         self.on_leave = []  # functions to call when a device leaves 
@@ -43,6 +45,18 @@ async def read_json(request: web.Request) -> dict:
     return data
 
 
+def check_token(detector: Detector, data:dict) -> None: 
+    """
+    The device id is publiv, the token is the secret. Both must match.
+    """
+    token = detector.tokens.get(data["deviceId"])
+    if token is None: 
+        raise web.HTTPConflict(text="say hello first")
+    if not secrets.compare_digest(token, str(data.get("token") or "")):
+        raise web.HTTPForbidden(text="wrong token")
+    
+
+
 def status_for(app: web.Application, device_id: str) -> dict:
     """What we tell the phone about itself - the status."""
     roster = app.get("roster")
@@ -54,17 +68,22 @@ async def hello(request: web.Request) -> web.Response:
     """A phone introduces itself: remember its id and name."""
     data = await read_json(request)
     detector: Detector = request.app["detector"]
+    #a known device must prove it is the same one and a new device gets a fresh token. 
+    if data["deviceId"] in detector.tokens: 
+        check_token(detector, data)
+    token = detector.tokens.setdefault(data["deviceId"], secrets.token_urlsafe(16))
     name = str(data.get("name") or "")[:40] or data["deviceId"][:6]
     detector.names[data["deviceId"]] = name
     for callback in detector.on_hello:
         callback(data["deviceId"], name)
     print(f"[hello] {name} ({data['deviceId'][:6]})")
-    return web.json_response({"ok": True, "period": request.app["args"].period, **status_for(request.app, data["deviceId"])})
+    return web.json_response({"ok": True, "token": token, "period": request.app["args"].period, **status_for(request.app, data["deviceId"])})
 
 
 async def status(request: web.Request) -> web.Response:
     """A phone asks what its current state is."""
     data = await read_json(request)
+    check_token(request.app["detector"], data)
     return web.json_response({"ok": True, **status_for(request.app, data["deviceId"])})
 
 
@@ -75,8 +94,7 @@ async def proof(request: web.Request) -> web.Response:
     detector: Detector = app["detector"]
     beacon = app["beacon"]
     device_id = data["deviceId"]
-    if device_id not in detector.names:
-        raise web.HTTPConflict(text="say hello first")
+    check_token(detector, data)
 
     # Ask the CodeBook which epoch this code belongs to, if any.
     epoch = beacon.codebook.check(str(data.get("code") or ""))
@@ -103,6 +121,8 @@ async def leave(request: web.Request) -> web.Response:
     """A phone leaves on purpose: forget it."""
     data = await read_json(request)
     detector: Detector = request.app["detector"]
+    check_token(detector, data)
+    detector.tokens.pop(data["deviceId"], None)
     name = detector.names.pop(data["deviceId"], None)
     if name is not None:
         print(f"[leave] {name}")

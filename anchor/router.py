@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import json
 import time
+import secrets
 
 from aiohttp import WSMsgType, web
 
@@ -145,6 +146,11 @@ class Router:
                         await ws.send_str(json.dumps({"type": "error", "reason": "unknown device, say hello first"}))
                         await ws.close(code=4000)
                         return ws
+                    token = request.app["detector"].tokens.get(device_id)
+                    if token is None or not secrets.compare_digest(token, str(frame.get("token") or "")):
+                        await ws.send_str(json.dumps({"type": "error", "reason": "wrong token"}))
+                        await ws.close(code=4003)
+                        return ws
                     old = self.sockets.get(device_id)
                     if old is not None and old is not ws and not old.closed:
                         await old.close(code=4002, message=b"replaced")  
@@ -218,13 +224,14 @@ async def fake(request: web.Request) -> web.Response:
     epoch = app["beacon"].codebook.epoch
     name = str(data.get("name") or "")[:40] or device_id[:6]
     detector.names.setdefault(device_id, name)
+    token = detector.tokens.setdefault(device_id, secrets.token_urlsafe(16))
     roster.add(device_id, detector.names[device_id], epoch=epoch)
     state = data.get("state", MEMBER)
     if state not in (MEMBER, EXPIRED):
         raise web.HTTPBadRequest(text="state must be MEMBER or EXPIRED")
     events = roster.force(device_id, state, epoch)
     await app["roster_push"](events) 
-    return web.json_response({"ok": True, "state": roster.state_of(device_id)})
+    return web.json_response({"ok": True, "token": token, "state": roster.state_of(device_id)})
 
 
 async def stats(request: web.Request) -> web.Response:
