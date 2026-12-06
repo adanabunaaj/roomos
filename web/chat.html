@@ -78,6 +78,10 @@
     if (state === "PENDING") setRings(Math.min(3, heardInARow));
     const can = state === "MEMBER" || state === "SUSPECT";
     $("text").disabled = $("send").disabled = !can;
+    // Members see everything. After leaving you keep the old messages, read-only.
+    $("people").hidden = !can;
+    $("thread").hidden = !can && state !== "EXPIRED";
+    document.querySelector(".compose").hidden = !can;
     $("text").placeholder = can ? (dmTarget ? "Whisper to " + nameOf(dmTarget) : "Message the room") : (state === "EXPIRED" ? "Come back to keep talking" : "You can talk once you're in");
   }
 
