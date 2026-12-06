@@ -53,6 +53,7 @@ def check_token(detector: Detector, data:dict) -> None:
     if token is None: 
         raise web.HTTPConflict(text="say hello first")
     if not secrets.compare_digest(token, str(data.get("token") or "")):
+        print(f"[token] refused {data['deviceId'][:6]}: wrong token")
         raise web.HTTPForbidden(text="wrong token")
     
 
