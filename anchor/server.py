@@ -76,6 +76,10 @@ def build_app(args: argparse.Namespace) -> web.Application:
     from . import router
     router.setup(app)
 
+    if args.log:  # evaluation log, see anchor/evallog.py
+        from . import evallog
+        evallog.setup(app, args.log)
+
     return app
 
 
@@ -97,6 +101,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--join-after", type=int, default=2, help="M: heard chirps in a row to join")
     p.add_argument("--drop-after", type=int, default=3, help="K: missed chirps in a row to be dropped")
     p.add_argument("--suspect-after", type=int, default=1, help="S: missed chirps in a row before a member is SUSPECT")
+    p.add_argument("--log", default=None, help="write an evaluation log to this CSV file (e.g. results/run1.csv)")
     p.add_argument("--strict-delivery", action="store_true", help="deliver to MEMBER only, not SUSPECT")
     return p.parse_args(argv)
 
