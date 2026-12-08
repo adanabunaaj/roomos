@@ -114,20 +114,27 @@ def plot_loss(rows, out):
         return False
     colors = {"inside": INSIDE, "door open": OUTSIDE, "door closed": "#993556"}
     styles = {"inside": "o-", "door open": "s--", "door closed": "^-"}
-    fig, ax = plt.subplots(figsize=(5.8, 3.8))
+    below = {"inside"}  # inside values go under the line, so they don't collide with lines near 0%
+    fig, ax = plt.subplots(figsize=(6.2, 3.9))
+    ends = []
     for group, pts in lines.items():
         pts.sort()
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-        ax.plot(xs, ys, styles.get(group, "o-"), color=colors.get(group, "#888780"), lw=2, ms=7)
-        ax.annotate(group if group == "inside" else f"outside, {group}", (xs[-1], ys[-1]),
-                    xytext=(8, 0), textcoords="offset points", va="center", fontsize=10,
-                    color=colors.get(group, "#888780"))
+        color = colors.get(group, "#888780")
+        ax.plot(xs, ys, styles.get(group, "o-"), color=color, lw=2, ms=7)
         for x, y in pts:
-            ax.annotate(f"{y:.0f}%", (x, y), xytext=(0, 8), textcoords="offset points", ha="center", fontsize=9)
+            ax.annotate(f"{y:.0f}%", (x, y), xytext=(0, -22 if group in below else 9), textcoords="offset points",
+                        ha="center", fontsize=9, color=color)
+        ends.append([ys[-1], xs[-1], group if group == "inside" else f"outside, {group}", color])
+    ends.sort()
+    for i in range(1, len(ends)):  # keep the end-of-line names at least 9 points apart
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 9)
+    for y, x, name, color in ends:
+        ax.annotate(name, (x, y), xytext=(14, 0), textcoords="offset points", va="center", fontsize=10, color=color)
     ax.set_xticks(sorted({p[0] for pts in lines.values() for p in pts}),
                   [f"{d:g} m" for d in sorted({p[0] for pts in lines.values() for p in pts})])
     ax.set_xlim(min(p[0] for pts in lines.values() for p in pts) - 0.5, max(p[0] for pts in lines.values() for p in pts) + 2.2)
-    ax.set_ylim(0, 112)
+    ax.set_ylim(-16, 112)
     ax.set_xlabel("distance from the anchor Mac")
     ax.set_ylabel("chirps missed (%)")
     title(ax, "Chirp loss vs. distance", "inside the room should be low, outside should be high")
