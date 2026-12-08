@@ -30,6 +30,8 @@ Distances are measured from the anchor Mac. Labels must look like `inside 3m`, `
 
 **Inside, at 1m, 3m and 5m:** set the label (`inside 1m`, ...). Tap Leave, then Join the room, wait for "You're in!". Do that 10 times. Then leave the phone there for 2 minutes.
 
+**Outside (timed):** you can't set labels from outside, so run `python tools/label_schedule.py outside --say` on the Mac right before you walk out. It changes the label every 2 minutes and the Mac says where to go next. The steps below are what it does.
+
 **Outside, door open:** while still inside, set the label `door open 1m`, walk out to 1 m from the Mac (through the doorway) and wait 2 minutes. Then `door open 3m` and `door open 5m`, 2 minutes each.
 
 **Outside, door closed:** close the door, then `door closed 1m`, `door closed 3m`, `door closed 5m`, 2 minutes each. Use the label `walking` whenever you move without measuring.
