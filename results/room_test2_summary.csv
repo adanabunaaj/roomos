@@ -1,0 +1,10 @@
+label,where,missed,chirps,loss,joins,join_mean_s,drops,drop_mean_s
+inside 1m,inside,1,46,0.0217,10,9.37,0,
+inside 3m,inside,4,57,0.0702,10,11.34,0,
+inside 5m,inside,1,55,0.0182,10,7.41,0,
+door open 1m,outside,1,24,0.0417,0,,0,
+door open 3m,outside,1,24,0.0417,0,,0,
+door open 5m,outside,0,24,0.0,0,,0,
+door closed 1m,outside,11,24,0.4583,0,,2,15.0
+door closed 3m,outside,12,24,0.5,0,,2,15.0
+door closed 5m,outside,22,25,0.88,0,,0,
