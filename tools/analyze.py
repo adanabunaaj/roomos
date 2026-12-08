@@ -10,7 +10,8 @@ Devices joined with "Join without mic" (pinned) are left out: they never hear ch
 
 Usage:
   python tools/analyze.py results/run1.csv            # print the tables
-  python tools/analyze.py results/run1.csv --plot     # also save results/run1_loss.png
+  python tools/analyze.py results/run1.csv --plot     # also save the loss and join charts
+It also writes results/run1_summary.csv: one row per position (loss, join and drop times).
 """
 import argparse
 import csv
@@ -42,7 +43,8 @@ def analyze(rows):
         epoch, heard, state = int(r["epoch"]), r["heard"] == "1", r["state"]
 
         # Chirp loss: count only epochs after the hello, while the phone is in the room or trying to join.
-        if epoch > hello_epoch.get(dev, -1) and state_before.get(dev) != "EXPIRED":
+        # Outside the room we count every chirp: hearing one there is leakage.
+        if epoch > hello_epoch.get(dev, -1) and (state_before.get(dev) != "EXPIRED" or is_outside(label)):
             loss[(label, dev)][1] += 1
             loss[(label, dev)][0] += not heard
         if heard:
@@ -57,20 +59,125 @@ def analyze(rows):
     return loss, joins, drops, names
 
 
+def is_outside(label):
+    l = label.lower()
+    return "door" in l or "outside" in l
+
+
+def group_and_distance(label):
+    """'inside 3m' -> ('inside', 3.0), 'door open 5m' -> ('door open', 5.0). None if the label has no distance."""
+    import re
+    m = re.search(r"(\d+(?:\.\d+)?)\s*m\b", label.lower())
+    if not m:
+        return None
+    group = label.lower().replace(m.group(0), "").strip() or "inside"
+    return group, float(m.group(1))
+
+
+SKIP = {"walking", "(no label)"}  # set the label to "walking" while you move between positions
+
+
+def write_summary(path, loss, joins, drops, names):
+    """One row per condition: loss, join times, drop times. Handy for report tables and compare_sim.py."""
+    loss = {k: v for k, v in loss.items() if k[0] not in SKIP}
+    joins = [j for j in joins if j[0] not in SKIP]
+    drops = [d for d in drops if d[0] not in SKIP]
+    by_label = {}
+    for (label, dev), (missed, total) in loss.items():
+        row = by_label.setdefault(label, {"label": label, "missed": 0, "chirps": 0, "joins_s": [], "drops_s": []})
+        row["missed"] += missed
+        row["chirps"] += total
+    for label, _, secs in joins:
+        by_label.setdefault(label, {"label": label, "missed": 0, "chirps": 0, "joins_s": [], "drops_s": []})["joins_s"].append(secs)
+    for label, _, secs in drops:
+        by_label.setdefault(label, {"label": label, "missed": 0, "chirps": 0, "joins_s": [], "drops_s": []})["drops_s"].append(secs)
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["label", "where", "missed", "chirps", "loss", "joins", "join_mean_s", "drops", "drop_mean_s"])
+        for r in by_label.values():
+            mean = lambda xs: round(sum(xs) / len(xs), 2) if xs else ""
+            w.writerow([r["label"], "outside" if is_outside(r["label"]) else "inside", r["missed"], r["chirps"],
+                        round(r["missed"] / r["chirps"], 4) if r["chirps"] else "",
+                        len(r["joins_s"]), mean(r["joins_s"]), len(r["drops_s"]), mean(r["drops_s"])])
+    return list(by_label.values())
+
+
+def plot_loss(rows, out):
+    """Lines: % of chirps missed vs. distance, one line per place (inside, door open, door closed)."""
+    from plotstyle import INSIDE, OUTSIDE, plt, title
+    lines = {}
+    for r in rows:
+        gd = group_and_distance(r["label"]) if r["chirps"] else None
+        if gd:
+            lines.setdefault(gd[0], []).append((gd[1], 100 * r["missed"] / r["chirps"]))
+    if not lines:
+        return False
+    colors = {"inside": INSIDE, "door open": OUTSIDE, "door closed": "#993556"}
+    styles = {"inside": "o-", "door open": "s--", "door closed": "^-"}
+    fig, ax = plt.subplots(figsize=(5.8, 3.8))
+    for group, pts in lines.items():
+        pts.sort()
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        ax.plot(xs, ys, styles.get(group, "o-"), color=colors.get(group, "#888780"), lw=2, ms=7)
+        ax.annotate(group if group == "inside" else f"outside, {group}", (xs[-1], ys[-1]),
+                    xytext=(8, 0), textcoords="offset points", va="center", fontsize=10,
+                    color=colors.get(group, "#888780"))
+        for x, y in pts:
+            ax.annotate(f"{y:.0f}%", (x, y), xytext=(0, 8), textcoords="offset points", ha="center", fontsize=9)
+    ax.set_xticks(sorted({p[0] for pts in lines.values() for p in pts}),
+                  [f"{d:g} m" for d in sorted({p[0] for pts in lines.values() for p in pts})])
+    ax.set_xlim(min(p[0] for pts in lines.values() for p in pts) - 0.5, max(p[0] for pts in lines.values() for p in pts) + 2.2)
+    ax.set_ylim(0, 112)
+    ax.set_xlabel("distance from the anchor Mac")
+    ax.set_ylabel("chirps missed (%)")
+    title(ax, "Chirp loss vs. distance", "inside the room should be low, outside should be high")
+    fig.savefig(out)
+    plt.close(fig)
+    return True
+
+
+def plot_joins(rows, out, expected):
+    """Per distance: a line from the fastest to the slowest join, and a dot at the average."""
+    from plotstyle import INK, INSIDE, plt, title
+    rows = [r for r in rows if r["joins_s"] and not is_outside(r["label"])]
+    if not rows:
+        return False
+    names = [r["label"].replace("inside ", "") for r in rows]
+    lo = [min(r["joins_s"]) for r in rows]
+    hi = [max(r["joins_s"]) for r in rows]
+    means = [sum(r["joins_s"]) / len(r["joins_s"]) for r in rows]
+    fig, ax = plt.subplots(figsize=(max(4.5, 1.4 * len(rows)), 3.6))
+    xs = range(len(names))
+    ax.vlines(xs, lo, hi, color=INK, lw=1.5)                      # range: fastest to slowest
+    ax.hlines(lo + hi, [x - 0.08 for x in xs] * 2, [x + 0.08 for x in xs] * 2, color=INK, lw=1.5)  # small caps
+    ax.scatter(xs, means, color=INSIDE, s=80, zorder=3)          # average
+    ax.set_xticks(list(xs), names)
+    ax.set_xlim(-0.6, len(names) - 0.4)
+    for i, m in enumerate(means):
+        ax.annotate(f"{m:.1f} s", (i, m), xytext=(16, 0), textcoords="offset points", va="center", fontsize=10)
+    ax.set_ylim(0, max(hi) * 1.25)
+    ax.set_xlabel("distance from the anchor Mac (inside)")
+    ax.set_ylabel("seconds to get in")
+    n = min(len(r["joins_s"]) for r in rows)
+    title(ax, "Time to join", f"dot = average of {n} joins, line = fastest to slowest")
+    fig.savefig(out)
+    plt.close(fig)
+    return True
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("log", help="the CSV file written by the anchor")
-    p.add_argument("--plot", action="store_true", help="save a bar chart of chirp loss per label")
+    p.add_argument("--plot", action="store_true", help="save the charts next to the log")
+    p.add_argument("--period", type=float, default=5.0, help="T used in the test, for the reference line")
+    p.add_argument("--join-after", type=int, default=2, help="M used in the test, for the reference line")
     a = p.parse_args()
     loss, joins, drops, names = analyze(load(a.log))
 
     print("\nChirp loss")
     print(f"{'label':28} {'device':12} {'missed':>6} {'total':>6} {'loss':>7}")
-    per_label = defaultdict(lambda: [0, 0])
     for (label, dev), (missed, total) in loss.items():  # in the order the tests were run
         print(f"{label:28} {names.get(dev, dev[:6]):12} {missed:6} {total:6} {missed / total:7.1%}")
-        per_label[label][0] += missed
-        per_label[label][1] += total
 
     for title, items in (("Join time (hello -> MEMBER)", joins), ("Drop time (last chirp heard -> dropped)", drops)):
         print(f"\n{title}")
@@ -79,22 +186,16 @@ def main():
         if not items:
             print("  (none in this log)")
 
-    if a.plot and per_label:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        labels = list(per_label)
-        values = [100 * m / t for m, t in per_label.values()]
-        fig, ax = plt.subplots(figsize=(max(5, 1.2 * len(labels)), 3.5))
-        ax.bar(labels, values, color="#7F77DD")
-        ax.set_ylabel("chirps missed (%)")
-        ax.set_title("Chirp loss by condition")
-        ax.spines[["top", "right"]].set_visible(False)
-        plt.xticks(rotation=20, ha="right")
-        out = Path(a.log).with_name(Path(a.log).stem + "_loss.png")
-        fig.tight_layout()
-        fig.savefig(out, dpi=200)
-        print(f"\nsaved {out}")
+    stem = Path(a.log).with_name(Path(a.log).stem)
+    rows = write_summary(f"{stem}_summary.csv", loss, joins, drops, names)
+    print(f"\nsaved {stem}_summary.csv (one row per position, for tables and compare_sim.py)")
+    if a.plot:
+        if plot_loss(rows, f"{stem}_loss.png"):
+            print(f"saved {stem}_loss.png")
+        else:
+            print("no labels with a distance (like 'inside 3m'), so no loss chart")
+        if plot_joins(rows, f"{stem}_join.png", a.period * a.join_after):
+            print(f"saved {stem}_join.png")
 
 
 if __name__ == "__main__":

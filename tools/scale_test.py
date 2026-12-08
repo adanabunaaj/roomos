@@ -22,6 +22,7 @@ import asyncio
 import csv
 import json
 import statistics
+import sys
 import time
 from pathlib import Path
 
@@ -124,19 +125,19 @@ async def main():
     print(f"\nall rows saved to {out}")
 
     if a.plot:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        fig, ax = plt.subplots(figsize=(5, 3.5))
-        ax.plot([s["n"] for s in sums], [s["last_ms_median"] for s in sums], "o-", color="#7F77DD", label="median")
-        ax.plot([s["n"] for s in sums], [s["last_ms_p95"] for s in sums], "o--", color="#D4537E", label="95th percentile")
-        ax.set_xlabel("members in the room (N)")
-        ax.set_ylabel("ms until everyone has the message")
-        ax.legend(frameon=False)
-        ax.spines[["top", "right"]].set_visible(False)
-        fig.tight_layout()
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from plotstyle import INSIDE, OUTSIDE, plt, title
+        ns = [s["n"] for s in sums]
+        fig, ax = plt.subplots(figsize=(5.5, 3.6))
+        ax.plot(ns, [s["last_ms_median"] for s in sums], "o-", color=INSIDE, label="median")
+        ax.plot(ns, [s["last_ms_p95"] for s in sums], "o--", color=OUTSIDE, label="95th percentile")
+        ax.set_xlabel("number of members")
+        ax.set_ylabel("ms until everyone has it")
+        ax.set_ylim(0, max(s["last_ms_p95"] for s in sums) * 1.3)
+        ax.legend(loc="upper left")
+        title(ax, "Message delay vs. number of members", "time for one message to reach every member, measured on the anchor")
         png = out.with_suffix(".png")
-        fig.savefig(png, dpi=200)
+        fig.savefig(png)
         print(f"saved {png}")
 
 
