@@ -1,0 +1,37 @@
+label,M,metric,value
+inside 1m,2,join_s,11.090909090909092
+inside 1m,3,join_s,19.166666666666668
+inside 1m,4,join_s,24.245283018867923
+inside 3m,2,join_s,11.818181818181818
+inside 3m,3,join_s,25.46153846153846
+inside 3m,4,join_s,30.625
+inside 5m,2,join_s,10.46875
+inside 5m,3,join_s,15.793650793650794
+inside 5m,4,join_s,21.20967741935484
+door closed 1m,2,joins,2
+door closed 1m,2,pct_in,45.833333333333336
+door closed 1m,2,minutes,2.0
+door closed 1m,3,joins,2
+door closed 1m,3,pct_in,37.5
+door closed 1m,3,minutes,2.0
+door closed 1m,4,joins,1
+door closed 1m,4,pct_in,20.833333333333332
+door closed 1m,4,minutes,2.0
+door closed 3m,2,joins,2
+door closed 3m,2,pct_in,50.0
+door closed 3m,2,minutes,2.0
+door closed 3m,3,joins,1
+door closed 3m,3,pct_in,41.666666666666664
+door closed 3m,3,minutes,2.0
+door closed 3m,4,joins,1
+door closed 3m,4,pct_in,37.5
+door closed 3m,4,minutes,2.0
+door closed 5m,2,joins,0
+door closed 5m,2,pct_in,0.0
+door closed 5m,2,minutes,2.0833333333333335
+door closed 5m,3,joins,0
+door closed 5m,3,pct_in,0.0
+door closed 5m,3,minutes,2.0833333333333335
+door closed 5m,4,joins,0
+door closed 5m,4,pct_in,0.0
+door closed 5m,4,minutes,2.0833333333333335
