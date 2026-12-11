@@ -1,19 +1,8 @@
 """
-Check the simulator against the real room test, then use it to answer what we cannot measure by hand.
+Compares the real room test with the simulator at the same chirp loss (join and drop times),
+and checks that join and drop times stay the same from 2 to 200 phones.
 
-Input: the summary file analyze.py writes (one row per position with the measured loss).
-For every INSIDE position it runs the simulator at that measured loss and compares:
-  - time to join            (real vs simulator)
-  - time to kick a leaver   (real vs simulator)
-  - mistaken kicks per hour (simulator only: too rare to see in a short test)
-For every OUTSIDE position it works out how often a phone there would get in by
-hearing M leaked chirps in a row.
-
-Usage:
   python tools/compare_sim.py results/room_test_summary.csv --plot
-
-It also checks, at the measured loss, that join and kick times stay the same
-however many phones are in the room (2 to 200), and saves *_members.png.
 """
 import argparse
 import csv
@@ -85,7 +74,7 @@ def main():
         print(f"{r['label']:22} {loss:6.0%} | {fmt(r['join_mean_s'], ' s'):>9} {fmt(sj, ' s'):>9} | "
               f"{r['drops'] or 0:>24} {fmt(sf):>17}")
 
-    # Kicks while walking out are logged under the outside labels (the label is set before walking out).
+    # Drops while walking out are logged under the outside labels.
     walkouts = [float(r["drop_mean_s"]) for r in rows if r["where"] == "outside" and r["drop_mean_s"]
                 for _ in range(int(r["drops"]))]
     real_kick = sum(walkouts) / len(walkouts) if walkouts else None

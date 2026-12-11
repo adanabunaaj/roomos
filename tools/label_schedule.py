@@ -1,12 +1,8 @@
 """
-Change the test label on a timer, so you don't have to go back to the Mac while you are outside.
+Changes the test label every few minutes, so we don't have to go back to the Mac while outside.
+Run it on the anchor Mac while the server runs with --log.
 
-Run it on the anchor Mac (while the server runs with --log), then walk out with the phone.
-It prints each step with a countdown. With --say, the Mac also says each step out loud.
-
-  python tools/label_schedule.py outside          # door open 1m/3m/5m, then door closed 1m/3m/5m
   python tools/label_schedule.py outside --say
-  python tools/label_schedule.py outside --minutes 1.5
 """
 import argparse
 import json

@@ -1,14 +1,7 @@
 """
-Door fix without new measurements: replay the real heard/missed chirps from a room test log
-with a stricter join rule (M = 3 or 4 chirps in a row) and see what changes.
+Door test: replays the real room test log with a stricter join rule (M = 3 and 4) and
+reports the join time inside and how often a phone outside gets in.
 
-For each label it replays the roster rules (join after M heard in a row, drop after K misses)
-on the exact chirp sequence the phone heard, and reports:
-  - inside labels:  how long a join takes (average over every starting epoch)
-  - outside labels: how often an outsider would get in, and how much of the time they stay in
-
-Usage:
-  python tools/replay_m.py results/room_test2.csv
   python tools/replay_m.py results/room_test2.csv --plot
 """
 import argparse

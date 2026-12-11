@@ -1,17 +1,8 @@
 """
-Turn an evaluation log (from `python -m anchor.server --log ...`) into numbers.
+Turns an evaluation log from the anchor (--log) into chirp loss, join time and drop time
+for each test position.
 
-For every test condition (the "label" column) and every phone it reports:
-  - chirp loss: missed chirps / chirps it should have heard
-  - join time:  seconds from the phone saying hello to becoming MEMBER
-  - drop time:  seconds from the last chirp it heard to being dropped (EXPIRED)
-
-Devices joined with "Join without mic" (pinned) are left out: they never hear chirps.
-
-Usage:
-  python tools/analyze.py results/run1.csv            # print the tables
-  python tools/analyze.py results/run1.csv --plot     # also save the loss and join charts
-It also writes results/run1_summary.csv: one row per position (loss, join and drop times).
+  python tools/analyze.py results/run1.csv --plot
 """
 import argparse
 import csv
@@ -42,8 +33,7 @@ def analyze(rows):
             continue
         epoch, heard, state = int(r["epoch"]), r["heard"] == "1", r["state"]
 
-        # Chirp loss: count only epochs after the hello, while the phone is in the room or trying to join.
-        # Outside the room we count every chirp: hearing one there is leakage.
+        # Count chirps after hello. Outside the room every chirp counts.
         if epoch > hello_epoch.get(dev, -1) and (state_before.get(dev) != "EXPIRED" or is_outside(label)):
             loss[(label, dev)][1] += 1
             loss[(label, dev)][0] += not heard
@@ -65,7 +55,7 @@ def is_outside(label):
 
 
 def group_and_distance(label):
-    """'inside 3m' -> ('inside', 3.0), 'door open 5m' -> ('door open', 5.0). None if the label has no distance."""
+    """'inside 3m' -> ('inside', 3.0). None if the label has no distance."""
     import re
     m = re.search(r"(\d+(?:\.\d+)?)\s*m\b", label.lower())
     if not m:
@@ -78,7 +68,7 @@ SKIP = {"walking", "(no label)"}  # set the label to "walking" while you move be
 
 
 def write_summary(path, loss, joins, drops, names):
-    """One row per condition: loss, join times, drop times. Handy for report tables and compare_sim.py."""
+    """One row per test position: loss, join times and drop times."""
     loss = {k: v for k, v in loss.items() if k[0] not in SKIP}
     joins = [j for j in joins if j[0] not in SKIP]
     drops = [d for d in drops if d[0] not in SKIP]

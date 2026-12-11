@@ -1,14 +1,7 @@
 """
-Attack demo: pretend to be another member using only their device id.
+Impersonation test: tries to join the room socket using another member's device id.
+Without the session token the anchor accepts it. With the token it refuses.
 
-Device ids are not secret: every member sees everyone's id in the member list.
-This script opens the room socket and says "I am <victim id>".
-
-Before the session-token fix: the anchor believes it. We read the room chat
-and the victim's whispers, and we can send messages as the victim.
-After the fix: the anchor asks for the victim's secret token, so it refuses us.
-
-Usage (on any laptop on the same Wi-Fi):
   python tools/attack.py <anchor IP> <victim device id> [--send "text"]
 """
 import argparse

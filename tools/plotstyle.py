@@ -1,4 +1,4 @@
-"""One look for every RoomOS chart, so the slides read as one set."""
+"""Shared style for all RoomOS charts."""
 import matplotlib
 
 matplotlib.use("Agg")
@@ -33,7 +33,7 @@ plt.rcParams.update({
 
 
 def title(ax, main, sub=None):
-    """Bold title, with a short grey line under it that says how to read the chart."""
+    """Bold title with a short grey subtitle."""
     ax.set_title(main, pad=22 if sub else 8)
     if sub:
         ax.text(0, 1.015, sub, transform=ax.transAxes, fontsize=9.5, color="#888780", va="bottom")

@@ -1,21 +1,9 @@
 """
-Scale test: how does messaging behave as the number of members N goes up?
+Messaging scale test: joins N fake members on the anchor Mac and measures how long one
+message takes to reach every member. This measures the anchor's own work, not Wi-Fi.
 
-For each N, the script joins N fake members (no sound, "Join without mic"),
-opens a WebSocket for each, and has member 0 send messages to the whole room.
-For every message it measures:
-  - first:  time until the first member receives it
-  - last:   time until the LAST member receives it (everyone has it)
-  - ack:    time until the sender gets the anchor's ack
-Then the fake members leave, and the next N starts.
-
-Run it ON THE ANCHOR MAC while the server is running (it uses Join-without-mic,
-which only works from the Mac):
-  python tools/scale_test.py                       # N = 2 5 10 20 50, 50 messages each
-  python tools/scale_test.py --sizes 2 10 50 --messages 100 --plot
-
-The fake members run on the same Mac, so this measures the anchor's own work
-(routing and fan-out), not Wi-Fi. Real phones measure Wi-Fi delay (see the test plan).
+Run it on the anchor Mac while the server is running:
+  python tools/scale_test.py --plot
 """
 import argparse
 import asyncio
